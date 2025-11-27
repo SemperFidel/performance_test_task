@@ -1,37 +1,30 @@
+import os
 import sys
 
-def min_moves_to_equal(nums):
-    nums_sorted = sorted(nums)
-    n = len(nums_sorted)
-
-    if n % 2 == 1:
-        median = nums_sorted[n // 2]
+def get_min_moves(nums):
+    res = 0
+    mean  = sum(nums) / len(nums)
+    for i in nums:
+        res += abs(i - mean)
+    if res > 20:
+        print("Can't equalize numbers in 20 moves")
+        return 0
     else:
-        median = (nums_sorted[n//2 - 1] + nums_sorted[n//2]) // 2
-
-    moves = sum(abs(x - median) for x in nums_sorted)
-    return moves
+        return res
 
 def main():
-    if len(sys.argv) < 2:
-        print("File not set.")
-        return
+    if len(sys.argv) != 2:
+        raise Exception("Incorrect number of arguments")
+    if not os.path.isfile(sys.argv[1]):
+        raise FileNotFoundError
 
-    filename = sys.argv[1]
-
-    try:
-        with open(filename, "r") as f:
-            nums = [int(line.strip()) for line in f if line.strip()]
-    except:
-        print("Can't read file.")
-        return
-
-    moves = min_moves_to_equal(nums)
-
-    if moves <= 20:
-        print(moves)
-    else:
-        print("Can't equalize numbers in 20 moves.")
+    with open(sys.argv[1]) as f:
+        nums = []
+        for line in f:
+            for item in line.split():
+                if item.isdigit():
+                    nums.append(int(item))
+        print(get_min_moves(nums))
 
 if __name__ == "__main__":
     main()

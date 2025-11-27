@@ -1,47 +1,36 @@
 import sys
+import os
+from decimal import Decimal
+
+def calculate_point_position(a, b, x, x0, y, y0):
+    expr = ((x - x0) ** 2) / (a ** 2) + ((y - y0) ** 2) / (b ** 2)
+    if expr == 1:
+        return 0
+    elif expr < 1:
+        return 1
+    else:
+        return 2
 
 def main():
-    if len(sys.argv) < 3:
-        sys.exit(1)
+    if len(sys.argv) != 3:
+        raise Exception("Invalid number of arguments")
 
-    ellipse_file = sys.argv[1]
-    points_file = sys.argv[2]
+    if not os.path.isfile(sys.argv[1]) or not os.path.isfile(sys.argv[2]):
+        raise FileNotFoundError
 
-    try:
-        with open(ellipse_file, 'r') as f:
-            line1 = f.readline().strip()
-            xc, yc = map(float, line1.split())
+    with open(sys.argv[1], "r") as f:
+        x0, y0 = map(Decimal, f.readline().split())
+        a, b = map(Decimal, f.readline().split())
 
-            line2 = f.readline().strip()
-            a, b = map(float, line2.split())
+    with open(sys.argv[2], "r") as f:
+        for line in f:
+            if not line.strip():
+                continue
 
-        points = []
-        with open(points_file, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if line:
-                    x, y = map(float, line.split())
-                    points.append((x, y))
+            x, y = map(Decimal, line.split())
 
-        lim = 1e-38
-
-        for x, y in points:
-            value = ((x - xc) * (x - xc)) / (a * a) + ((y - yc) * (y - yc)) / (b * b)
-
-            if abs(value - 1) < lim:
-                print(0)
-            elif value < 1:
-                print(1)
-            else:
-                print(2)
-
-    except FileNotFoundError as e:
-        print(f"File not found: {e}")
-    except ValueError as e:
-        print(f"Invalid number format in file: {e}")
-    except Exception as e:
-        print(f"Error: {e}")
-
+            res = calculate_point_position(a, b, x, x0, y, y0)
+            print(res)
 
 if __name__ == "__main__":
     main()
